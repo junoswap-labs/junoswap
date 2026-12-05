@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/table'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ConnectModal } from '@/components/web3/connect-modal'
+import { FarmSelectMenu } from '@/components/mining/farm-list-toolbar'
 import { getDefaultPairTokens, getDisplayToken } from '@/lib/tokens'
 import { useAllPools } from '@/hooks/useAllPools'
 import { formatFeeTier } from '@/lib/liquidity-helpers'
@@ -29,6 +30,13 @@ import { computePoolPrice } from '@/lib/tick-math'
 import type { V3PoolData } from '@/types/earn'
 type SortKey = 'tvl' | 'apr' | 'vol1d' | 'vol30d'
 type SortDir = 'asc' | 'desc'
+
+const SORT_OPTIONS: readonly { key: SortKey; label: string }[] = [
+    { key: 'tvl', label: 'TVL' },
+    { key: 'apr', label: 'APR' },
+    { key: 'vol1d', label: '1D Volume' },
+    { key: 'vol30d', label: '30D Volume' },
+]
 
 function SortableHeader({
     label,
@@ -78,6 +86,7 @@ function PoolRow({
     isLoadingApr,
     onConnect,
     onAddLiquidity,
+    compact = false,
 }: {
     pool: V3PoolData
     tvlUsd: number | null
@@ -88,6 +97,8 @@ function PoolRow({
     isLoadingApr: boolean
     onConnect: () => void
     onAddLiquidity: (pool: V3PoolData) => void
+    /** A stacked row for a phone, where the eight-column table pushes the action off screen. */
+    compact?: boolean
 }) {
     const { isConnected } = useAccount()
     const chainId = useChainId()
@@ -120,6 +131,52 @@ function PoolRow({
         decimals1: pool.token1.decimals,
         invert: !display0IsToken0,
     })
+
+    const action = (
+        <Button
+            size="sm"
+            variant="outline"
+            className={cn(compact && 'shrink-0')}
+            onClick={() => {
+                if (!isConnected) {
+                    onConnect()
+                    return
+                }
+                onAddLiquidity(pool)
+            }}
+        >
+            {isConnected && <Plus />}
+            {isConnected ? 'Add' : compact ? 'Connect' : 'Connect Wallet'}
+        </Button>
+    )
+
+    if (compact) {
+        return (
+            <div className="flex items-center gap-3 p-3">
+                <TokenIconPair
+                    src0={d0.logo}
+                    symbol0={d0.symbol}
+                    src1={d1.logo}
+                    symbol1={d1.symbol}
+                    size="sm"
+                    className="shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                    <div className="break-words font-medium sm:truncate">
+                        {d0.symbol} / {d1.symbol}
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs tabular-nums text-muted-foreground">
+                        <span>{formatFeeTier(pool.fee)}</span>
+                        <span>TVL {tvlUsd != null ? formatTvl(tvlUsd) : '--'}</span>
+                        <span>
+                            APR {apr ? (apr < 0.01 ? '<0.01%' : `${apr.toFixed(2)}%`) : '--'}
+                        </span>
+                    </div>
+                </div>
+                {action}
+            </div>
+        )
+    }
 
     return (
         <TableRow className="border-0">
@@ -175,22 +232,7 @@ function PoolRow({
                     <span className="text-sm text-muted-foreground">--</span>
                 )}
             </TableCell>
-            <TableCell className="p-3 text-right">
-                <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                        if (!isConnected) {
-                            onConnect()
-                            return
-                        }
-                        onAddLiquidity(pool)
-                    }}
-                >
-                    {isConnected && <Plus />}
-                    {isConnected ? 'Add' : 'Connect Wallet'}
-                </Button>
-            </TableCell>
+            <TableCell className="p-3 text-right">{action}</TableCell>
         </TableRow>
     )
 }
@@ -435,7 +477,7 @@ function PoolsListContent({
     const header = (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-semibold sm:text-xl">Liquidity Pools</h2>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-[360px]:flex-nowrap">
                 <div className="relative w-full sm:max-w-xs">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -447,6 +489,7 @@ function PoolsListContent({
                 </div>
                 <Button
                     variant="outline"
+                    className="w-full min-[360px]:w-auto"
                     onClick={() => {
                         if (!isConnected) {
                             setIsConnectModalOpen(true)
@@ -465,7 +508,21 @@ function PoolsListContent({
         return (
             <div className="space-y-4">
                 {header}
-                <Card>
+                <Card className="divide-y divide-border lg:hidden">
+                    {[1, 2, 3].map((i) => (
+                        <div key={i} className="flex items-center gap-3 p-3">
+                            <div className="flex -space-x-2">
+                                <TokenIconSkeleton size="sm" />
+                                <TokenIconSkeleton size="sm" />
+                            </div>
+                            <div className="flex-1 space-y-1.5">
+                                <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+                                <div className="h-3 w-40 animate-pulse rounded bg-muted" />
+                            </div>
+                        </div>
+                    ))}
+                </Card>
+                <Card className="hidden lg:block">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -500,7 +557,47 @@ function PoolsListContent({
         <div className="space-y-4">
             {header}
             <PoolHighlights pools={pools} tvlOf={tvlOf} aprOf={aprOf} onSelect={onAddLiquidity} />
-            <Card>
+            <div className="space-y-2 lg:hidden">
+                <div className="flex justify-end">
+                    <FarmSelectMenu
+                        value={sortKey}
+                        options={SORT_OPTIONS}
+                        onChange={(key) => {
+                            setSortKey(key)
+                            setSortDir('desc')
+                        }}
+                        icon={<ArrowDown className="h-3.5 w-3.5 opacity-70" />}
+                        ariaLabel="Sort by"
+                    />
+                </div>
+                <Card className="divide-y divide-border">
+                    {sortedPools.length === 0 ? (
+                        <p className="p-6 text-center text-sm text-muted-foreground">
+                            No pools match &ldquo;{search}&rdquo;
+                        </p>
+                    ) : (
+                        sortedPools.map((pool) => (
+                            <PoolRow
+                                key={pool.address}
+                                compact
+                                pool={pool}
+                                tvlUsd={tvlOf(pool.address)}
+                                isLoadingTvl={false}
+                                volume={{
+                                    volume1d: volume1dOf(pool.address) ?? 0,
+                                    volume30d: volume30dOf(pool.address) ?? 0,
+                                }}
+                                isLoadingVolume={false}
+                                apr={aprOf(pool.address)}
+                                isLoadingApr={false}
+                                onConnect={() => setIsConnectModalOpen(true)}
+                                onAddLiquidity={onAddLiquidity}
+                            />
+                        ))
+                    )}
+                </Card>
+            </div>
+            <Card className="hidden lg:block">
                 <Table>
                     <TableHeader>
                         <TableRow>

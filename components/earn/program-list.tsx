@@ -155,7 +155,7 @@ export function ProgramBackLink({ href, label }: { href: string; label: string }
     return (
         <Link
             href={href}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            className="relative after:absolute after:inset-x-0 inline-flex items-center gap-1.5 text-sm text-muted-foreground after:-inset-y-3 hover:text-foreground"
         >
             <ArrowLeft className="h-4 w-4" />
             {label}

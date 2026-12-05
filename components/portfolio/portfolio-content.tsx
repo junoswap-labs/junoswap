@@ -211,11 +211,31 @@ export function PortfolioContent() {
                         setActiveTab(v as 'holdings' | 'positions' | 'created' | 'activity')
                     }
                 >
-                    <TabsList>
-                        <TabsTrigger value="holdings">Holdings</TabsTrigger>
-                        <TabsTrigger value="positions">Positions</TabsTrigger>
-                        <TabsTrigger value="created">Created</TabsTrigger>
-                        <TabsTrigger value="activity">Activity</TabsTrigger>
+                    <TabsList className="max-w-full overflow-x-auto">
+                        <TabsTrigger
+                            value="holdings"
+                            className="px-1.5 text-[13px] min-[360px]:px-2 min-[360px]:text-sm sm:px-3 sm:text-base"
+                        >
+                            Holdings
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="positions"
+                            className="px-1.5 text-[13px] min-[360px]:px-2 min-[360px]:text-sm sm:px-3 sm:text-base"
+                        >
+                            Positions
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="created"
+                            className="px-1.5 text-[13px] min-[360px]:px-2 min-[360px]:text-sm sm:px-3 sm:text-base"
+                        >
+                            Created
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="activity"
+                            className="px-1.5 text-[13px] min-[360px]:px-2 min-[360px]:text-sm sm:px-3 sm:text-base"
+                        >
+                            Activity
+                        </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="holdings">

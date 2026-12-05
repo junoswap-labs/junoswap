@@ -166,7 +166,7 @@ export function BridgeCard() {
                             />
                         </div>
                         <span
-                            className="text-xs text-muted-foreground cursor-pointer hover:underline"
+                            className="whitespace-nowrap text-xs text-muted-foreground cursor-pointer hover:underline"
                             onClick={() => {
                                 if (fromToken && balanceInValue > 0n) {
                                     setAmountIn(

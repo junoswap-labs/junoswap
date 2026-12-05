@@ -133,7 +133,7 @@ export function PointsLeaderboardTable({
 
     if (isLoading) {
         return (
-            <Table className="min-w-[600px]">
+            <Table className="sm:min-w-[600px] max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
                 {header}
                 <LoadingState />
             </Table>
@@ -153,7 +153,7 @@ export function PointsLeaderboardTable({
 
     return (
         <>
-            <Table className="min-w-[600px]">
+            <Table className="sm:min-w-[600px] max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
                 {header}
                 <TableBody>
                     {traders.map((trader, i) => {

@@ -31,8 +31,8 @@ import type { Incentive, StakedPosition, V3PoolData } from '@/types/earn'
 
 const TABS = [
     { value: 'liquidity', label: 'Liquidity' },
-    { value: 'lp-farming', label: 'LP Farming' },
-    { value: 'token-staking', label: 'Token Staking' },
+    { value: 'lp-farming', label: 'LP Farming', short: 'Farming' },
+    { value: 'token-staking', label: 'Token Staking', short: 'Staking' },
     { value: 'my-programs', label: 'My Programs' },
 ] as const
 
@@ -132,24 +132,36 @@ function EarnContent() {
                             isAssetPage && 'hidden'
                         )}
                     >
-                        <TabsList className="w-full justify-start gap-3 overflow-x-auto sm:gap-4 [scrollbar-width:none]">
+                        <TabsList className="w-full justify-start gap-1.5 overflow-x-auto min-[360px]:gap-2.5 sm:gap-4 [scrollbar-width:none]">
                             {TABS.map((t) => (
                                 <TabsTrigger
                                     key={t.value}
                                     value={t.value}
                                     data-guide={`earn-tab-${t.value}`}
                                     className={cn(
-                                        'shrink-0 whitespace-nowrap rounded-none border-b-2 border-transparent px-0 pb-3 text-sm sm:px-1 sm:text-base data-[state=active]:border-primary',
-                                        // Pinned, so it stays reachable when the tabs scroll on a phone.
-                                        t.value === 'my-programs' &&
-                                            'sticky right-0 ml-auto bg-background pl-3 sm:pl-1'
+                                        'shrink-0 whitespace-nowrap rounded-none border-b-2 border-transparent px-0 pb-3 text-[11px] min-[360px]:text-[13px] sm:px-1 sm:text-base data-[state=active]:border-primary',
+                                        t.value === 'my-programs' && 'sm:ml-auto'
                                     )}
                                 >
-                                    {t.label}
+                                    {'short' in t ? (
+                                        <>
+                                            <span className="sm:hidden">{t.short}</span>
+                                            <span className="hidden sm:inline">{t.label}</span>
+                                        </>
+                                    ) : (
+                                        t.label
+                                    )}
                                     {!isTabReady(t.value, chainId) && (
-                                        <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                                            Soon
-                                        </span>
+                                        <>
+                                            {/* A dot on a phone, where the pill would push the last tab off screen. */}
+                                            <span
+                                                aria-label="Soon"
+                                                className="ml-1 h-1.5 w-1.5 rounded-full bg-muted-foreground/60 sm:hidden"
+                                            />
+                                            <span className="ml-1.5 hidden rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:inline">
+                                                Soon
+                                            </span>
+                                        </>
                                     )}
                                 </TabsTrigger>
                             ))}
@@ -158,7 +170,7 @@ function EarnContent() {
                             href="/learn/staking"
                             title="How the earn programs differ"
                             aria-label="How the earn programs differ"
-                            className="mb-2 shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            className="relative mb-2 shrink-0 rounded-full p-1.5 after:absolute after:-inset-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >
                             <Info className="h-4 w-4" />
                         </Link>

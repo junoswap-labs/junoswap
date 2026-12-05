@@ -153,10 +153,10 @@ export function TokenDetailPage({ tokenAddr }: TokenDetailPageProps) {
     }
 
     return (
-        <div className="space-y-3 md:space-y-4 overflow-hidden">
+        <div className="space-y-3 overflow-x-clip md:space-y-4">
             <Link
                 href="/launchpad"
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                className="relative after:absolute after:inset-x-0 inline-flex items-center gap-1 text-sm text-muted-foreground after:-inset-y-3 hover:text-foreground"
             >
                 <ArrowLeft className="h-4 w-4" />
                 Back to Launchpad
@@ -179,7 +179,7 @@ export function TokenDetailPage({ tokenAddr }: TokenDetailPageProps) {
                                     <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                                         <Link
                                             href={`/portfolio?address=${tokenInfo.creator}`}
-                                            className="font-mono text-xs text-muted-foreground hover:text-foreground"
+                                            className="relative after:absolute after:inset-x-0 font-mono text-xs text-muted-foreground after:-inset-y-3 hover:text-foreground"
                                         >
                                             {formatAddress(tokenInfo.creator)}
                                         </Link>
@@ -287,7 +287,7 @@ export function TokenDetailPage({ tokenAddr }: TokenDetailPageProps) {
                                 tokenInfo?.link2 ||
                                 tokenInfo?.link3 ||
                                 tokenInfo?.link4) && (
-                                <div className="mt-3 flex gap-2">
+                                <div className="mt-3 flex flex-wrap gap-2">
                                     {tokenInfo?.link1 && (
                                         <a
                                             href={tokenInfo.link1}

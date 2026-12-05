@@ -922,14 +922,14 @@ export function AddressRow({
     return (
         <div className="flex items-center justify-between gap-3 py-2.5 text-sm">
             <span className="text-muted-foreground">{label}</span>
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-4">
                 <span className="font-mono text-xs">{formatAddress(address)}</span>
                 <button
                     type="button"
                     onClick={copy}
                     title="Copy address"
                     aria-label={`Copy ${label} address`}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                    className="relative after:absolute after:inset-x-0 -m-2 p-2 text-muted-foreground transition-colors after:-inset-y-[7px] hover:text-foreground"
                 >
                     {copied ? (
                         <Check className="h-3.5 w-3.5 text-positive" />
@@ -943,7 +943,7 @@ export function AddressRow({
                     rel="noopener noreferrer"
                     title="View on explorer"
                     aria-label={`View ${label} on explorer`}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                    className="relative after:absolute after:inset-x-0 -m-2 p-2 text-muted-foreground transition-colors after:-inset-y-[7px] hover:text-foreground"
                 >
                     <ExternalLink className="h-3.5 w-3.5" />
                 </a>
@@ -1052,7 +1052,7 @@ function PoolDetail({
                         </div>
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">
+                                <h1 className="break-words text-xl font-bold tracking-tight sm:text-3xl">
                                     Stake {stakingTokenInfo.symbol}
                                 </h1>
                                 <StatusBadge status={status} />
@@ -1279,9 +1279,11 @@ export function StakingPools({
     }
 
     const createButton = (
-        <Button variant="outline" onClick={onCreate}>
+        <Button variant="outline" aria-label="Create Program" onClick={onCreate}>
             <Plus />
-            Create Program
+            <span>
+                Create<span className="hidden sm:inline"> Program</span>
+            </span>
         </Button>
     )
 

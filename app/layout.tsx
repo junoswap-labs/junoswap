@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
@@ -45,6 +45,14 @@ export const metadata: Metadata = {
     },
 }
 
+// Zoom is off by request. iOS Safari ignores userScalable for pinch; see globals.css and providers.tsx.
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en" suppressHydrationWarning>
@@ -52,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Providers>
                     <TooltipProvider delayDuration={200}>
                         <Header />
-                        <main className="pb-[calc(min(18vw,71px)+env(safe-area-inset-bottom))] xl:pb-0">
+                        <main className="pb-[calc(min(18vw,71px)+env(safe-area-inset-bottom))] max-xl:[@media(max-height:500px)]:pb-12 xl:pb-0">
                             {children}
                         </main>
                         <Suspense>

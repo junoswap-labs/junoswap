@@ -111,7 +111,7 @@ export function SettingsMenu({
                                 key={preset}
                                 type="button"
                                 className={cn(
-                                    'h-7 flex-1 rounded-md text-xs transition-colors',
+                                    'relative after:absolute after:inset-x-0 h-7 flex-1 rounded-md text-xs transition-colors after:-inset-y-2',
                                     slippage === preset && slippageInput === ''
                                         ? 'bg-accent font-medium text-accent-foreground'
                                         : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'

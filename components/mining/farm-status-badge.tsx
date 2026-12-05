@@ -75,7 +75,7 @@ export function FarmIdentity({
                 <div className="truncate font-semibold">
                     {token0.symbol} / {token1.symbol}
                 </div>
-                <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+                <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground">
                     <span className="shrink-0">{formatFeeTier(incentive.poolFee)}</span>
                     <span className="shrink-0 text-muted-foreground/40">·</span>
                     <span className="shrink-0">Earn</span>
@@ -85,7 +85,7 @@ export function FarmIdentity({
                         size="xs"
                         className="shrink-0"
                     />
-                    <span className="truncate">{rewardToken.symbol}</span>
+                    <span>{rewardToken.symbol}</span>
                     {withProgram && (
                         <>
                             <span className="shrink-0 text-muted-foreground/40">·</span>

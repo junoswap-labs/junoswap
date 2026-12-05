@@ -228,7 +228,7 @@ export function DexSelectCard() {
                             }
                         }}
                         className={cn(
-                            'h-6 rounded-md px-2 text-xs transition-colors',
+                            'relative after:absolute after:inset-x-0 h-6 rounded-md px-2 text-xs transition-colors after:-inset-y-2.5',
                             settings.autoSelectBestDex
                                 ? 'bg-positive/15 font-medium text-positive'
                                 : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'

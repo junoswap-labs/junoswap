@@ -17,13 +17,13 @@ const SORT_OPTIONS: { key: LaunchpadSortKey; label: string }[] = [
 
 export function SortTabs({ value, onChange }: SortTabsProps) {
     return (
-        <div className="inline-flex items-center gap-1 rounded-xl bg-muted/50 p-1">
+        <div className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-muted/50 p-1">
             {SORT_OPTIONS.map(({ key, label }) => (
                 <button
                     key={key}
                     onClick={() => onChange(key)}
                     className={cn(
-                        'rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
+                        'whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium transition-all min-[380px]:px-3 min-[380px]:text-sm',
                         value === key
                             ? 'bg-background text-foreground shadow-sm'
                             : 'text-muted-foreground hover:text-foreground'

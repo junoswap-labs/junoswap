@@ -169,7 +169,7 @@ export function TraderLeaderboardTable({
 
     if (isLoading) {
         return (
-            <Table className="min-w-[600px]">
+            <Table className="sm:min-w-[600px] max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
                 {tableHeader}
                 <LoadingState />
             </Table>
@@ -187,7 +187,7 @@ export function TraderLeaderboardTable({
 
     return (
         <>
-            <Table className="min-w-[600px]">
+            <Table className="sm:min-w-[600px] max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
                 {tableHeader}
                 <TableBody>
                     {traders.map((trader, i) => (

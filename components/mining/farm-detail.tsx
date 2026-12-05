@@ -55,7 +55,7 @@ function Stat({
             >
                 {value}
             </div>
-            {sub && <div className="mt-0.5 truncate text-xs text-muted-foreground">{sub}</div>}
+            {sub && <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div>}
         </div>
     )
 }
@@ -166,7 +166,7 @@ export function FarmDetail({ incentiveId }: { incentiveId: string }) {
                         />
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">
+                                <h1 className="break-words text-xl font-bold tracking-tight sm:text-3xl">
                                     {token0.symbol} / {token1.symbol}
                                 </h1>
                                 <Badge variant="outline">{formatFeeTier(incentive.poolFee)}</Badge>

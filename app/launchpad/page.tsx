@@ -87,8 +87,8 @@ function LaunchpadContent() {
 
     return (
         <div className="mx-auto px-4 max-w-[1700px] py-6 sm:px-6 lg:px-8">
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-3 sm:shrink-0">
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
+                <div className="flex items-center gap-3 sm:flex-1 lg:flex-none">
                     <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-[#FF914D] bg-clip-text text-transparent sm:text-2xl">
                         Launchpad
                     </h1>
@@ -102,7 +102,7 @@ function LaunchpadContent() {
                         />
                     </div>
                 </div>
-                <div className="sm:min-w-0 sm:flex-1">
+                <div className="sm:order-last sm:basis-full lg:order-none lg:min-w-0 lg:flex-1 lg:basis-0">
                     <ActivityTicker />
                 </div>
                 <Button onClick={() => setIsCreateDialogOpen(true)} className="sm:shrink-0">

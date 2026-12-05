@@ -53,7 +53,7 @@ export function Hero() {
     return (
         <section
             ref={sectionRef}
-            className="relative -mt-16 flex min-h-[100dvh] items-center overflow-hidden"
+            className="relative -mt-16 flex min-h-[100dvh] max-xl:[@media(max-height:500px)]:-mt-12 items-center overflow-hidden"
         >
             <div className="absolute inset-0 -z-10 overflow-hidden bg-[#04050B]">
                 <div className="absolute inset-x-0 bottom-0 h-[55%] bg-[radial-gradient(90%_100%_at_50%_100%,hsl(43_100%_55%_/_0.13),hsl(24_100%_59%_/_0.06)_45%,transparent_75%)]" />
@@ -73,7 +73,7 @@ export function Hero() {
                         </span>
                     </h1>
                     <p
-                        className="animate-reveal-up mx-auto mt-5 max-w-xl text-balance text-lg leading-8 text-[hsl(220,10%,64%)] sm:mt-6 sm:text-xl"
+                        className="animate-reveal-up mx-auto mt-5 max-w-xl text-balance text-base leading-8 min-[360px]:text-lg text-[hsl(220,10%,64%)] sm:mt-6 sm:text-xl"
                         style={{ animationDelay: '0.65s', animationDuration: '1.1s' }}
                     >
                         Best rates. Any chain. One platform.

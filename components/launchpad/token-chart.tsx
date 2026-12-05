@@ -590,7 +590,7 @@ export function TokenChart({
                     <button
                         onClick={() => setChartMode('mcap')}
                         className={cn(
-                            'rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors',
+                            'relative after:absolute after:inset-x-0 min-h-8 rounded after:-inset-y-1.5 px-1.5 py-0.5 text-[10px] font-semibold transition-colors',
                             chartMode === 'mcap'
                                 ? 'bg-accent text-foreground'
                                 : 'text-muted-foreground/40 hover:text-muted-foreground'
@@ -601,7 +601,7 @@ export function TokenChart({
                     <button
                         onClick={() => setChartMode('price')}
                         className={cn(
-                            'rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors',
+                            'relative after:absolute after:inset-x-0 min-h-8 rounded after:-inset-y-1.5 px-1.5 py-0.5 text-[10px] font-semibold transition-colors',
                             chartMode === 'price'
                                 ? 'bg-accent text-foreground'
                                 : 'text-muted-foreground/40 hover:text-muted-foreground'
@@ -619,7 +619,7 @@ export function TokenChart({
                             key={tf}
                             onClick={() => setTimeframe(tf)}
                             className={cn(
-                                'rounded px-2 py-1 text-[11px] font-medium transition-colors',
+                                'relative after:absolute after:inset-x-0 min-h-8 rounded after:-inset-y-1.5 px-2 py-1 text-[11px] font-medium transition-colors',
                                 timeframe === tf
                                     ? 'bg-accent font-semibold text-foreground'
                                     : 'text-muted-foreground hover:bg-muted/30 hover:text-foreground'

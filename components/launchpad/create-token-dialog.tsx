@@ -209,12 +209,12 @@ export function CreateTokenDialog({ open, onOpenChange }: CreateTokenDialogProps
     return (
         <>
             <Dialog open={open} onOpenChange={onOpenChange}>
-                <DialogContent className="sm:max-w-md max-h-[90vh]">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-semibold">Create Token</DialogTitle>
                     </DialogHeader>
 
-                    <div className="space-y-3.5 overflow-y-auto max-h-[calc(90vh-6rem)] pr-1 sm:max-h-none sm:pr-0">
+                    <div className="space-y-3.5">
                         <div className="flex gap-3">
                             <LogoUpload onFileSelect={setPendingLogoFile} compact />
                             <div className="flex-1 space-y-2">

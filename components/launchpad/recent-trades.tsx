@@ -131,7 +131,7 @@ function TradeRow({
                     : `${formatCompact(displayValue)} KUB`}
             </TableCell>
 
-            <TableCell className="py-2.5 text-right text-xs text-muted-foreground">
+            <TableCell className="whitespace-nowrap py-2.5 text-right text-xs text-muted-foreground">
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <span className="cursor-default">{formatTimeAgo(trade.timestamp)}</span>
@@ -296,7 +296,7 @@ export function RecentTrades({
                             variant="outline"
                             size="sm"
                             className={cn(
-                                'h-7 gap-1.5 rounded-lg border-input text-xs',
+                                'relative after:absolute after:inset-x-0 h-7 gap-1.5 rounded-lg border-input text-xs after:-inset-y-[9px]',
                                 typeFilter !== 'all' && 'border-primary/40 bg-primary/5'
                             )}
                         >
@@ -328,7 +328,7 @@ export function RecentTrades({
                             variant="outline"
                             size="sm"
                             className={cn(
-                                'h-7 gap-1.5 rounded-lg border-input text-xs',
+                                'relative after:absolute after:inset-x-0 h-7 gap-1.5 rounded-lg border-input text-xs after:-inset-y-[9px]',
                                 accountFilter !== 'all' && 'border-primary/40 bg-primary/5'
                             )}
                         >
@@ -366,7 +366,7 @@ export function RecentTrades({
                             variant="outline"
                             size="sm"
                             className={cn(
-                                'h-7 gap-1.5 rounded-lg border-input text-xs',
+                                'relative after:absolute after:inset-x-0 h-7 gap-1.5 rounded-lg border-input text-xs after:-inset-y-[9px]',
                                 sizeFilter !== 'all' && 'border-primary/40 bg-primary/5'
                             )}
                         >
@@ -401,7 +401,7 @@ export function RecentTrades({
                             setAddressSearch(e.target.value)
                             if (e.target.value) setAccountFilter('all')
                         }}
-                        className="h-7 w-full rounded-lg border border-input bg-muted/30 pl-8 text-xs"
+                        className="h-7 w-full rounded-lg border border-input bg-muted/30 pl-8 text-xs [@media(pointer:coarse)]:h-11"
                     />
                 </div>
             </div>
@@ -412,7 +412,7 @@ export function RecentTrades({
             <CardContent className="min-h-[493px] p-0">
                 {isLoading ? (
                     <div className="px-2">
-                        <Table>
+                        <Table className="max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
                             {tableHeader}
                             <LoadingState />
                         </Table>
@@ -435,7 +435,7 @@ export function RecentTrades({
                 ) : (
                     <>
                         <div className="px-2">
-                            <Table>
+                            <Table className="max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
                                 {tableHeader}
                                 <TableBody>
                                     {filteredTrades.map((trade, i) => (

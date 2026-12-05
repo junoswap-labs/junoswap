@@ -139,7 +139,7 @@ export default function LearnStakingPage() {
                 <div className="space-y-3">
                     <Link
                         href="/earn"
-                        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        className="relative after:absolute after:inset-x-0 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors after:-inset-y-3 hover:text-foreground"
                     >
                         <ArrowLeft className="h-4 w-4" />
                         Back to Earn
@@ -187,13 +187,13 @@ export default function LearnStakingPage() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="py-3 px-4 min-w-[180px]">
+                                        <TableHead className="sticky left-0 z-10 min-w-[128px] bg-card px-3 py-3 sm:min-w-[180px] sm:px-4">
                                             &nbsp;
                                         </TableHead>
                                         {PROGRAMS.map((program) => (
                                             <TableHead
                                                 key={program.id}
-                                                className="py-3 px-4 min-w-[200px] text-foreground"
+                                                className="min-w-[160px] px-3 py-3 text-foreground sm:min-w-[200px] sm:px-4"
                                             >
                                                 {program.name}
                                             </TableHead>
@@ -203,7 +203,7 @@ export default function LearnStakingPage() {
                                 <TableBody>
                                     {ROWS.map((row) => (
                                         <TableRow key={row.label}>
-                                            <TableCell className="py-3 px-4 align-top">
+                                            <TableCell className="sticky left-0 z-10 bg-card px-3 py-3 align-top sm:px-4">
                                                 <div className="font-medium">{row.label}</div>
                                                 {row.note && (
                                                     <div className="mt-0.5 text-xs text-muted-foreground">
@@ -214,7 +214,7 @@ export default function LearnStakingPage() {
                                             {row.values.map((value, i) => (
                                                 <TableCell
                                                     key={PROGRAMS[i]?.id ?? i}
-                                                    className="py-3 px-4 align-top text-sm text-muted-foreground"
+                                                    className="px-3 py-3 align-top text-sm text-muted-foreground sm:px-4"
                                                 >
                                                     {value}
                                                 </TableCell>

@@ -191,7 +191,7 @@ export function TokenCard({
                         </div>
 
                         <div className="mt-auto pt-3">
-                            <div className="flex justify-between gap-2">
+                            <div className="flex flex-col gap-1 min-[380px]:flex-row min-[380px]:justify-between min-[380px]:gap-2">
                                 <div className="min-w-0">
                                     <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
                                         Mcap
@@ -213,7 +213,7 @@ export function TokenCard({
                                     </div>
                                 </div>
                                 {hasAth && (
-                                    <div className="flex shrink-0 flex-col items-end text-[11px] tabular-nums text-muted-foreground">
+                                    <div className="flex shrink-0 flex-col items-start text-[11px] tabular-nums text-muted-foreground min-[380px]:items-end">
                                         <p>ATH {formatMarketCap(athMarketCap)}</p>
                                         {isDurianfun && (
                                             <DurianfunMcap

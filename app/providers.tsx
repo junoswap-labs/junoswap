@@ -11,6 +11,11 @@ if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
     import('@locator/runtime').then((m) => m.default())
 }
 
+if (typeof document !== 'undefined') {
+    // Safari-only event; cancelling it blocks pinch zoom without affecting the chart's touch events.
+    document.addEventListener('gesturestart', (e) => e.preventDefault())
+}
+
 const queryClient = new QueryClient({
     defaultOptions: {
         queries: {

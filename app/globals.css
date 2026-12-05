@@ -1025,3 +1025,23 @@
         opacity: 0 !important;
     }
 }
+
+/* iOS Safari zooms the page when a focused field is under 16px. Large amount fields are left alone. */
+@media (pointer: coarse) {
+    input:not(
+        [class*='text-lg'],
+        [class*='text-xl'],
+        [class*='text-2xl'],
+        [class*='text-3xl'],
+        [class*='text-[']
+    ),
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+}
+
+/* No pinch or double-tap zoom; scrolling still works. */
+html {
+    touch-action: pan-x pan-y;
+}

@@ -85,7 +85,7 @@ function NewDot({ className = '' }: { className?: string }) {
 }
 
 const NAV_ICON_CLASS =
-    'h-[min(5.4vw,21px)] w-[min(5.4vw,21px)] text-[#FF3131] transition-[filter,transform] duration-300 ' +
+    'h-[min(5.4vw,21px)] w-[min(5.4vw,21px)] text-primary transition-[filter,transform] duration-300 ' +
     'group-hover:-translate-y-0.5 group-hover:[filter:drop-shadow(0_0_7px_rgba(255,49,49,0.75))] ' +
     'group-active:[filter:drop-shadow(0_0_10px_rgba(255,49,49,0.9))]'
 
@@ -143,9 +143,9 @@ export function Header() {
                         : 'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'
                 }`}
             >
-                <div className="flex h-16 items-center px-4 lg:px-6">
+                <div className="flex h-16 items-center px-4 max-xl:[@media(max-height:500px)]:h-12 lg:px-6">
                     <div className="flex items-center gap-1 md:gap-6 lg:gap-8">
-                        <Link href="/" className="flex items-center space-x-2">
+                        <Link href="/" className="-m-2 flex items-center space-x-2 p-2">
                             <div
                                 className="bg-gradient-to-br from-primary to-[#FF914D]"
                                 style={{
@@ -173,7 +173,7 @@ export function Header() {
                                             <NavigationMenuLink asChild>
                                                 <Link
                                                     href={navHref(link.href)}
-                                                    className={`relative inline-flex items-center px-4 py-2 text-[13px] font-medium leading-none rounded-lg transition-all duration-200 ease-out ${
+                                                    className={`relative inline-flex items-center px-4 py-2 after:absolute after:inset-x-0 after:-inset-y-2 text-[13px] font-medium leading-none rounded-lg transition-all duration-200 ease-out ${
                                                         isActive
                                                             ? 'text-foreground'
                                                             : 'text-muted-foreground'
@@ -229,7 +229,7 @@ export function Header() {
                 </div>
             </header>
 
-            <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-border/60 bg-background/95 pt-[min(2vw,8px)] pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-background/80 xl:hidden">
+            <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-border/60 bg-background/95 px-[max(0px,calc((100%-36rem)/2))] pt-[min(2vw,8px)] [@media(max-height:500px)]:pt-0 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-background/80 xl:hidden">
                 {primaryNav.map((link) => {
                     const isActive = pathname === link.href
                     const Icon = link.icon
@@ -237,7 +237,7 @@ export function Header() {
                         <Link
                             key={link.href}
                             href={navHref(link.href)}
-                            className={`group relative flex min-w-0 flex-col items-center justify-center gap-[min(1.4vw,6px)] py-[min(2.4vw,10px)] text-[min(2.9vw,11px)] font-medium transition-colors ${
+                            className={`group relative flex min-w-0 flex-col items-center justify-center gap-[min(1.4vw,6px)] py-[min(2.4vw,10px)] text-[clamp(10px,2.9vw,11px)] [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:py-3 font-medium transition-colors ${
                                 isActive ? 'text-foreground' : 'text-muted-foreground'
                             }`}
                         >
@@ -251,7 +251,7 @@ export function Header() {
                 })}
                 <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
                     <SheetTrigger
-                        className={`group relative flex min-w-0 flex-col items-center justify-center gap-[min(1.4vw,6px)] py-[min(2.4vw,10px)] text-[min(2.9vw,11px)] font-medium outline-none transition-colors ${
+                        className={`group relative flex min-w-0 flex-col items-center justify-center gap-[min(1.4vw,6px)] py-[min(2.4vw,10px)] text-[clamp(10px,2.9vw,11px)] [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:py-3 font-medium outline-none transition-colors ${
                             moreActive || isMobileMenuOpen
                                 ? 'text-foreground'
                                 : 'text-muted-foreground'
@@ -281,7 +281,7 @@ export function Header() {
                                             isActive ? 'text-foreground' : 'text-muted-foreground'
                                         }`}
                                     >
-                                        <Icon className="h-5 w-5 text-[#FF3131]" />
+                                        <Icon className="h-5 w-5 text-primary" />
                                         {link.label}
                                     </Link>
                                 )

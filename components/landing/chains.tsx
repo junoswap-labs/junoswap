@@ -42,13 +42,13 @@ export function Chains() {
                     </p>
                 </div>
 
-                <div className="mx-auto mt-16 grid max-w-2xl grid-cols-2 gap-8 sm:mt-20 sm:grid-cols-5 sm:gap-10">
+                <div className="mx-auto mt-16 flex max-w-2xl flex-wrap justify-center gap-x-6 gap-y-8 sm:mt-20 sm:gap-10">
                     {liveChains.map((chain, i) => (
                         <div
                             key={chain.name}
                             data-reveal
                             className={cn(
-                                'flex flex-col items-center gap-4',
+                                'flex w-20 flex-col items-center gap-4 whitespace-nowrap',
                                 'animate-reveal-blur',
                                 isVisible && 'is-visible'
                             )}
