@@ -1,6 +1,7 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useChainId, useSwitchChain } from 'wagmi'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,6 +11,7 @@ import { TokenList } from '@/components/launchpad/token-list'
 import { CreateTokenDialog } from '@/components/launchpad/create-token-dialog'
 import { ActivityTicker } from '@/components/launchpad/activity-feed'
 import { getBondingCurveDeployment } from '@/lib/deployments'
+import { parseCreateLink } from '@/lib/launchpad-create-link'
 import { bitkub } from '@/lib/wagmi'
 import { Plus, Search } from 'lucide-react'
 
@@ -62,7 +64,9 @@ export default function LaunchpadPage() {
 }
 
 function LaunchpadContent() {
-    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+    const searchParams = useSearchParams()
+    const prefill = useMemo(() => parseCreateLink(searchParams), [searchParams])
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(prefill !== null)
     const [searchQuery, setSearchQuery] = useState('')
     const chainId = useChainId()
     const { switchChain } = useSwitchChain()
@@ -113,7 +117,11 @@ function LaunchpadContent() {
 
             <TokenList searchQuery={searchQuery} />
 
-            <CreateTokenDialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen} />
+            <CreateTokenDialog
+                open={isCreateDialogOpen}
+                onOpenChange={setIsCreateDialogOpen}
+                prefill={prefill ?? undefined}
+            />
         </div>
     )
 }

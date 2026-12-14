@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useAccount } from 'wagmi'
+import { useAccount, useSwitchChain } from 'wagmi'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { zeroAddress } from 'viem'
@@ -17,17 +17,32 @@ import { TxStageRecord } from '@/components/ui/tx-stage'
 import { uploadToPinata } from '@/app/actions/upload-to-pinata'
 import { getChainMetadata } from '@/lib/wagmi'
 import { formatKub, formatTokenAmount } from '@/services/launchpad/launchpad'
+import type { CreateLinkPrefill } from '@/lib/launchpad-create-link'
 import type { CreateTokenForm, LaunchToken } from '@/types/launchpad'
-import { Globe, Twitter, MessageCircle, Coins } from 'lucide-react'
+import { Globe, Twitter, MessageCircle, Coins, Info } from 'lucide-react'
 import { LogoUpload } from './logo-upload'
 
 interface CreateTokenDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
+    /** Values from a create link (see lib/launchpad-create-link). */
+    prefill?: CreateLinkPrefill
 }
 
-export function CreateTokenDialog({ open, onOpenChange }: CreateTokenDialogProps) {
+const EMPTY_FORM: CreateTokenForm = {
+    name: '',
+    symbol: '',
+    logo: '',
+    description: '',
+    link1: '',
+    link2: '',
+    link3: '',
+    upfrontBuyAmount: '',
+}
+
+export function CreateTokenDialog({ open, onOpenChange, prefill }: CreateTokenDialogProps) {
     const { isConnected, address } = useAccount()
+    const { switchChain, isPending: isSwitchingChain } = useSwitchChain()
     const queryClient = useQueryClient()
     const router = useRouter()
     const chainId = useLaunchpadChainId()
@@ -36,16 +51,10 @@ export function CreateTokenDialog({ open, onOpenChange }: CreateTokenDialogProps
     const [uploadingLogo, setUploadingLogo] = useState(false)
     const [txOpen, setTxOpen] = useState(false)
 
-    const [form, setForm] = useState<CreateTokenForm>({
-        name: '',
-        symbol: '',
-        logo: '',
-        description: '',
-        link1: '',
-        link2: '',
-        link3: '',
-        upfrontBuyAmount: '',
-    })
+    const [form, setForm] = useState<CreateTokenForm>({ ...EMPTY_FORM, ...prefill?.form })
+    // A link made for testnet must not create on mainnet (or the reverse) just because the
+    // wallet happens to be there.
+    const wrongChain = isConnected && !!prefill?.chainId && prefill.chainId !== chainId
 
     const {
         create,
@@ -65,19 +74,10 @@ export function CreateTokenDialog({ open, onOpenChange }: CreateTokenDialogProps
 
     useEffect(() => {
         if (open) {
-            setForm({
-                name: '',
-                symbol: '',
-                logo: '',
-                description: '',
-                link1: '',
-                link2: '',
-                link3: '',
-                upfrontBuyAmount: '',
-            })
+            setForm({ ...EMPTY_FORM, ...prefill?.form })
             setPendingLogoFile(null)
         }
-    }, [open])
+    }, [open, prefill])
 
     const handleSuccess = useCallback(async () => {
         const metadata = getChainMetadata(chainId)
@@ -198,6 +198,7 @@ export function CreateTokenDialog({ open, onOpenChange }: CreateTokenDialogProps
 
     const isButtonDisabled =
         !isConnected ||
+        wrongChain ||
         !form.name.trim() ||
         !form.symbol.trim() ||
         uploadingLogo ||
@@ -215,8 +216,40 @@ export function CreateTokenDialog({ open, onOpenChange }: CreateTokenDialogProps
                     </DialogHeader>
 
                     <div className="space-y-3.5">
+                        {prefill && (
+                            <div className="flex gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs">
+                                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                                <p>
+                                    Filled in from a link. Check every field before creating: the
+                                    name, symbol and logo can&apos;t be changed later.
+                                </p>
+                            </div>
+                        )}
+                        {wrongChain && prefill?.chainId && (
+                            <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs">
+                                <span>
+                                    This link is for {getChainMetadata(prefill.chainId).name}, but
+                                    your wallet is on another network.
+                                </span>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => switchChain({ chainId: prefill.chainId! })}
+                                    disabled={isSwitchingChain}
+                                >
+                                    Switch
+                                </Button>
+                            </div>
+                        )}
                         <div className="flex gap-3">
-                            <LogoUpload onFileSelect={setPendingLogoFile} compact />
+                            <LogoUpload
+                                onFileSelect={(file) => {
+                                    setPendingLogoFile(file)
+                                    if (!file) updateField('logo', '')
+                                }}
+                                initialUrl={form.logo || undefined}
+                                compact
+                            />
                             <div className="flex-1 space-y-2">
                                 <Input
                                     placeholder="Token Name *"
