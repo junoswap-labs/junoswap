@@ -9,10 +9,12 @@ const MAX_FILE_SIZE = 1024 * 1024 // 1MB
 interface LogoUploadProps {
     onFileSelect: (file: File | null) => void
     compact?: boolean
+    /** An already-uploaded logo to preview, e.g. from a create link. */
+    initialUrl?: string
 }
 
-export function LogoUpload({ onFileSelect, compact }: LogoUploadProps) {
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+export function LogoUpload({ onFileSelect, compact, initialUrl }: LogoUploadProps) {
+    const [previewUrl, setPreviewUrl] = useState<string | null>(initialUrl ?? null)
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
     const [isDragOver, setIsDragOver] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
