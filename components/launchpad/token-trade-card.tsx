@@ -553,7 +553,6 @@ export function TokenTradeCard({
         } else {
             bcSell()
         }
-        runSell()
     }
 
     useOnTxSuccess(true, isSellSuccessV3, sellHashV3, () => {
