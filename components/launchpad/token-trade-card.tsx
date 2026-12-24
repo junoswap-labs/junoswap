@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { useAccount, useBalance, useChainId, useReadContract, useSwitchChain } from 'wagmi'
+import { useAccount, useBalance, useReadContract, useSwitchChain } from 'wagmi'
 import { parseUnits, formatEther, formatUnits, parseEther, zeroAddress } from 'viem'
 import type { Address } from 'viem'
 import { Card, CardContent } from '@/components/ui/card'
@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTokenReserves } from '@/hooks/useTokenReserves'
 import { useBondingCurveSwapExecution } from '@/hooks/useBondingCurveSwapExecution'
 import { useSwapExecution } from '@/hooks/useSwapExecution'
+import { useWalletChainId } from '@/hooks/useWalletChainId'
 import { useUniV3Quote } from '@/hooks/useUniV3Quote'
 import { useGraduate } from '@/hooks/useGraduate'
 import { useTokenApproval } from '@/hooks/useTokenApproval'
@@ -122,8 +123,10 @@ export function TokenTradeCard({
     const chainId = useLaunchpadChainId()
     const bondingCurveAddress = getBondingCurveDeployment(chainId, launchpadId)?.address
 
-    const walletChainId = useChainId()
-    const { switchChain, isPending: isSwitchingChain } = useSwitchChain()
+    const walletChainId = useWalletChainId()
+    const { switchChain, isPending: isSwitchingChain } = useSwitchChain({
+        mutation: { onError: (error) => toastError(error, 'Failed to switch network') },
+    })
     const wrongChain = isConnected && walletChainId !== chainId
     const activeChainName = getChainMetadata(chainId)?.name || `Chain ${chainId}`
 

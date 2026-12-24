@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
 import { Header } from '@/components/layout/header'
+import { UnsupportedNetworkBanner } from '@/components/web3/unsupported-network-banner'
 import { GuideTour } from '@/components/layout/guide-tour'
 import { WhatsNewPrompt } from '@/components/layout/whats-new'
 import { Toaster } from '@/components/ui/sonner'
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Providers>
                     <TooltipProvider delayDuration={200}>
                         <Header />
+                        <UnsupportedNetworkBanner />
                         <main className="pb-[calc(min(18vw,71px)+env(safe-area-inset-bottom))] max-xl:[@media(max-height:500px)]:pb-12 xl:pb-0">
                             {children}
                         </main>

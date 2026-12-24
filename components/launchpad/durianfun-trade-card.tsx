@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useAccount, useBalance, useChainId, useReadContract, useSwitchChain } from 'wagmi'
+import { useAccount, useBalance, useReadContract, useSwitchChain } from 'wagmi'
 import { formatEther, parseEther, zeroAddress } from 'viem'
 import type { Address } from 'viem'
 import { Card, CardContent } from '@/components/ui/card'
@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getAbi } from '@coshi190/juno-moneta-sdk'
 import { useDurianfunSwapExecution } from '@/hooks/useDurianfunSwapExecution'
+import { useWalletChainId } from '@/hooks/useWalletChainId'
 import { isValidNumberInput } from '@/lib/utils'
 import { formatKub, formatTokenAmount } from '@/services/launchpad/launchpad'
 import { toastSuccess, toastError } from '@/lib/toast'
@@ -53,8 +54,10 @@ export function DurianfunTradeCard({
     const [sellAmount, setSellAmount] = useState('')
     const { settings, setSlippage, setDeadlineMinutes } = useSwapStore()
 
-    const walletChainId = useChainId()
-    const { switchChain, isPending: isSwitchingChain } = useSwitchChain()
+    const walletChainId = useWalletChainId()
+    const { switchChain, isPending: isSwitchingChain } = useSwitchChain({
+        mutation: { onError: (error) => toastError(error, 'Failed to switch network') },
+    })
     const wrongChain = isConnected && walletChainId !== chainId
     const activeChainName = getChainMetadata(chainId)?.name || `Chain ${chainId}`
 

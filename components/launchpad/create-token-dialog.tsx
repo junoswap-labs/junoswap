@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateToken } from '@/hooks/useCreateToken'
 import { useLaunchpadChainId } from '@/hooks/useLaunchpadChainId'
+import { useWalletChainId } from '@/hooks/useWalletChainId'
 import { toastError, toastSuccess, toastWarning } from '@/lib/toast'
 import { TxFlowDialog, actionStep } from '@/components/ui/tx-flow-dialog'
 import { TxStageRecord } from '@/components/ui/tx-stage'
@@ -46,6 +47,7 @@ export function CreateTokenDialog({ open, onOpenChange, prefill }: CreateTokenDi
     const queryClient = useQueryClient()
     const router = useRouter()
     const chainId = useLaunchpadChainId()
+    const walletChainId = useWalletChainId()
 
     const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null)
     const [uploadingLogo, setUploadingLogo] = useState(false)
@@ -54,7 +56,7 @@ export function CreateTokenDialog({ open, onOpenChange, prefill }: CreateTokenDi
     const [form, setForm] = useState<CreateTokenForm>({ ...EMPTY_FORM, ...prefill?.form })
     // A link made for testnet must not create on mainnet (or the reverse) just because the
     // wallet happens to be there.
-    const wrongChain = isConnected && !!prefill?.chainId && prefill.chainId !== chainId
+    const wrongChain = isConnected && !!prefill?.chainId && prefill.chainId !== walletChainId
 
     const {
         create,

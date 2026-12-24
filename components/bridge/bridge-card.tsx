@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState, useEffect, useRef } from 'react'
-import { useAccount, useChainId, useSwitchChain } from 'wagmi'
+import { useAccount, useSwitchChain } from 'wagmi'
 import { parseUnits } from 'viem'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import '@/lib/lifi' // LI.FI SDK config (integrator + fee + EVM provider); only the bridge needs it
 import { useBridgeStore } from '@/store/bridge-store'
+import { useWalletChainId } from '@/hooks/useWalletChainId'
 import { useTokenBalance } from '@/hooks/useTokenBalance'
 import { useBridgeQuote } from '@/hooks/useBridgeQuote'
 import { useBridgeExecution } from '@/hooks/useBridgeExecution'
@@ -27,7 +28,7 @@ import { isValidNumberInput } from '@/lib/utils'
 
 export function BridgeCard() {
     const { address, isConnected } = useAccount()
-    const walletChainId = useChainId()
+    const walletChainId = useWalletChainId()
     const { switchChain } = useSwitchChain()
     const [isConnectModalOpen, setIsConnectModalOpen] = useState(false)
     const [isRateFlipped, setIsRateFlipped] = useState(false)
