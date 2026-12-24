@@ -26,7 +26,13 @@ import { useSwapStore } from '@/store/swap-store'
 import { CURVE_FEE_BPS } from '@/services/launchpad/chart'
 import { PercentButtons, AmountButtons } from './token-trade-card'
 
-const DURIANFUN_FEE = `${(CURVE_FEE_BPS.durianfun / 100).toFixed(2)}% (KUB)`
+/** Durianfun's own curve fee, plus Junoswap's (1 = 0.001%) when the trade goes through our router. */
+function formatFee(routerFeeBps: number): string {
+    const durianfun = `${(CURVE_FEE_BPS.durianfun / 100).toFixed(2)}%`
+    return routerFeeBps > 0
+        ? `${durianfun} + ${(routerFeeBps / 1000).toFixed(2)}% Junoswap`
+        : `${durianfun} (KUB)`
+}
 
 // Junoswap's own address, passed as `referrer` on every Durianfun curve swap — Durianfun
 // pays a referral fee share on volume routed through it (see launchpad-aggregator/reference/RECON.md).
@@ -204,8 +210,9 @@ export function DurianfunTradeCard({
         txSteps.push(
             approvalStep({
                 token: launchToken,
-                spenderLabel: 'Durianfun market',
-                spender: marketAddr,
+                spenderLabel:
+                    sellTx.spender === marketAddr ? 'Durianfun market' : 'Junoswap router',
+                spender: sellTx.spender ?? marketAddr,
                 chainId,
                 run: sellTx.approve,
                 flags: {
@@ -329,7 +336,9 @@ export function DurianfunTradeCard({
                                             <span className="text-muted-foreground shrink-0">
                                                 Fee
                                             </span>
-                                            <span className="font-medium">{DURIANFUN_FEE}</span>
+                                            <span className="font-medium">
+                                                {formatFee(buyTx.routerFeeBps)}
+                                            </span>
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -420,7 +429,9 @@ export function DurianfunTradeCard({
                                             <span className="text-muted-foreground shrink-0">
                                                 Fee
                                             </span>
-                                            <span className="font-medium">{DURIANFUN_FEE}</span>
+                                            <span className="font-medium">
+                                                {formatFee(sellTx.routerFeeBps)}
+                                            </span>
                                         </div>
                                     </CardContent>
                                 </Card>
