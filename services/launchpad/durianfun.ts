@@ -3,7 +3,8 @@
  * BondingCurveMarketV5 implementation, see sc.md). Recovered from their frontend bundle
  * and confirmed against mainnet: buy/sell/approve all executed for real on KUB Chain
  * (launchpad-aggregator/HANDOFF.md §3). Graduated tokens stop trading here — they move
- * to a Kublerx V3 pool, which the existing aggregator already routes.
+ * to a Kublerx V3 pool, which the existing aggregator already routes, or to Durianfun's own
+ * pool, which it doesn't (graduatedToKublerx tells them apart).
  *
  * Historical/discovery reads (token list, swap history, holders) used to live here too,
  * scanning raw on-chain logs since Durianfun wasn't indexed anywhere. SDK 0.50.0's ponder
@@ -32,6 +33,13 @@ export const durianfunMarketAbi = [
     {
         type: 'function',
         name: 'graduated',
+        stateMutability: 'view',
+        inputs: [],
+        outputs: [{ type: 'bool' }],
+    },
+    {
+        type: 'function',
+        name: 'graduatedToKublerx',
         stateMutability: 'view',
         inputs: [],
         outputs: [{ type: 'bool' }],
