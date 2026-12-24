@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useAccount, useBalance, useChainId, useReadContract, useSwitchChain } from 'wagmi'
+import { useAccount, useBalance, useReadContract, useSwitchChain } from 'wagmi'
 import { formatEther, parseEther, zeroAddress } from 'viem'
 import type { Address } from 'viem'
 import { Card, CardContent } from '@/components/ui/card'
@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getAbi } from '@coshi190/juno-moneta-sdk'
 import { useDurianfunSwapExecution } from '@/hooks/useDurianfunSwapExecution'
+import { useWalletChainId } from '@/hooks/useWalletChainId'
 import { isValidNumberInput } from '@/lib/utils'
 import { formatKub, formatTokenAmount } from '@/services/launchpad/launchpad'
 import { toastSuccess, toastError } from '@/lib/toast'
@@ -25,7 +26,13 @@ import { useSwapStore } from '@/store/swap-store'
 import { CURVE_FEE_BPS } from '@/services/launchpad/chart'
 import { PercentButtons, AmountButtons } from './token-trade-card'
 
-const DURIANFUN_FEE = `${(CURVE_FEE_BPS.durianfun / 100).toFixed(2)}% (KUB)`
+/** Durianfun's own curve fee, plus Junoswap's (1 = 0.001%) when the trade goes through our router. */
+function formatFee(routerFeeBps: number): string {
+    const durianfun = `${(CURVE_FEE_BPS.durianfun / 100).toFixed(2)}%`
+    return routerFeeBps > 0
+        ? `${durianfun} + ${(routerFeeBps / 1000).toFixed(2)}% Junoswap`
+        : `${durianfun} (KUB)`
+}
 
 // Junoswap's own address, passed as `referrer` on every Durianfun curve swap — Durianfun
 // pays a referral fee share on volume routed through it (see launchpad-aggregator/reference/RECON.md).
@@ -53,8 +60,10 @@ export function DurianfunTradeCard({
     const [sellAmount, setSellAmount] = useState('')
     const { settings, setSlippage, setDeadlineMinutes } = useSwapStore()
 
-    const walletChainId = useChainId()
-    const { switchChain, isPending: isSwitchingChain } = useSwitchChain()
+    const walletChainId = useWalletChainId()
+    const { switchChain, isPending: isSwitchingChain } = useSwitchChain({
+        mutation: { onError: (error) => toastError(error, 'Failed to switch network') },
+    })
     const wrongChain = isConnected && walletChainId !== chainId
     const activeChainName = getChainMetadata(chainId)?.name || `Chain ${chainId}`
 
@@ -201,8 +210,9 @@ export function DurianfunTradeCard({
         txSteps.push(
             approvalStep({
                 token: launchToken,
-                spenderLabel: 'Durianfun market',
-                spender: marketAddr,
+                spenderLabel:
+                    sellTx.spender === marketAddr ? 'Durianfun market' : 'Junoswap router',
+                spender: sellTx.spender ?? marketAddr,
                 chainId,
                 run: sellTx.approve,
                 flags: {
@@ -326,7 +336,9 @@ export function DurianfunTradeCard({
                                             <span className="text-muted-foreground shrink-0">
                                                 Fee
                                             </span>
-                                            <span className="font-medium">{DURIANFUN_FEE}</span>
+                                            <span className="font-medium">
+                                                {formatFee(buyTx.routerFeeBps)}
+                                            </span>
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -417,7 +429,9 @@ export function DurianfunTradeCard({
                                             <span className="text-muted-foreground shrink-0">
                                                 Fee
                                             </span>
-                                            <span className="font-medium">{DURIANFUN_FEE}</span>
+                                            <span className="font-medium">
+                                                {formatFee(sellTx.routerFeeBps)}
+                                            </span>
                                         </div>
                                     </CardContent>
                                 </Card>

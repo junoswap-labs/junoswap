@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Loader2, ChevronDown, Search, Check } from 'lucide-react'
 import { toastSuccess, toastError } from '@/lib/toast'
 import { cn } from '@/lib/utils'
+import { useWalletChainId } from '@/hooks/useWalletChainId'
 
 const TESTNET_IDS: Set<number> = new Set([kubTestnet.id])
 
@@ -19,7 +20,7 @@ interface NetworkSwitcherModalProps {
 }
 
 function NetworkSwitcherModal({ open, onOpenChange }: NetworkSwitcherModalProps) {
-    const chainId = useChainId()
+    const chainId = useWalletChainId()
     const { switchChain } = useSwitchChain()
     const [searchQuery, setSearchQuery] = useState('')
     const [pendingChainId, setPendingChainId] = useState<number | null>(null)

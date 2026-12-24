@@ -10,6 +10,7 @@ import { useGraduatedPoolPrice } from '@/hooks/useGraduatedPoolPrice'
 import type { DailyMetrics } from '@/services/launchpad/chart'
 import { useTokenList } from '@/hooks/useTokenList'
 import { useGraduatedPoolAddress } from '@/hooks/useGraduatedPoolAddress'
+import { useDurianfunPoolSupport } from '@/hooks/useDurianfunPoolSupport'
 import {
     getGraduatedPoolConfig,
     usesThirdPartyCurveUI,
@@ -22,6 +23,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { TokenTradeCard } from './token-trade-card'
 import { DurianfunTradeCard } from './durianfun-trade-card'
+import { DurianfunUnsupportedPoolCard } from './durianfun-unsupported-pool-card'
 import { TokenChartWrapper } from './token-chart-wrapper'
 import { TokenStats } from './token-stats'
 import { RecentTrades } from './recent-trades'
@@ -74,6 +76,11 @@ export function TokenDetailPage({ tokenAddr }: TokenDetailPageProps) {
         wrappedNative as Address | undefined,
         chainId,
         isGraduated ? tokenInfo?.ammPool : undefined
+    )
+
+    const { isUnsupportedPool, isLoading: isPoolSupportLoading } = useDurianfunPoolSupport(
+        isDurianfun && isGraduated ? tokenInfo?.market : undefined,
+        chainId
     )
 
     const { marketCap: liveGraduatedMarketCap } = useGraduatedPoolPrice({
@@ -386,6 +393,10 @@ export function TokenDetailPage({ tokenAddr }: TokenDetailPageProps) {
                                 marketAddr={tokenInfo.market}
                                 chainId={chainId}
                             />
+                        ) : isUnsupportedPool ? (
+                            <DurianfunUnsupportedPoolCard tokenAddr={tokenAddr} />
+                        ) : isPoolSupportLoading ? (
+                            <div className="h-96 w-full animate-pulse rounded-lg bg-muted" />
                         ) : (
                             <TokenTradeCard
                                 tokenAddr={tokenAddr}

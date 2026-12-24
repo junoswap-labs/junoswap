@@ -1,9 +1,10 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import {
     useAccount,
     useReadContract,
+    useReadContracts,
     useSimulateContract,
     useWriteContract,
     usePublicClient,
@@ -11,6 +12,12 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { maxUint256, zeroAddress, type Address } from 'viem'
 import { durianfunMarketAbi, durianfunErc20Abi } from '@/services/launchpad/durianfun'
+import {
+    afterRouterFee,
+    buildRouterTrade,
+    durianfunRouterAbi,
+    getDurianfunRouter,
+} from '@/services/launchpad/durianfun-router'
 import { calculateMinOutput } from '@/services/dex/slippage'
 import { useSwapStore } from '@/store/swap-store'
 import { useReferrer } from '@/hooks/useReferrer'
@@ -40,7 +47,11 @@ interface UseDurianfunSwapExecutionResult {
     isError: boolean
     error: Error | null
     hash: Address | undefined
-    /** Sell only: token allowance to the market contract must cover `amount` before `execute()` can swap. */
+    /** Junoswap's own fee on top of Durianfun's (1 = 0.001%); 0 when trading direct. */
+    routerFeeBps: number
+    /** Who the sell approval goes to: Junoswap's router, or the market when trading direct. */
+    spender: Address | null
+    /** Sell only: token allowance to `spender` must cover `amount` before `execute()` can swap. */
     needsApproval: boolean
     approve: () => void
     isApproving: boolean
@@ -66,13 +77,32 @@ export function useDurianfunSwapExecution({
     const publicClient = usePublicClient({ chainId })
     const userReferrer = useReferrer()
 
+    const router = getDurianfunRouter(chainId)
+    const spender = router?.address ?? marketAddr
+    const { data: routerConfig } = useReadContracts({
+        contracts: [
+            { address: router?.address, abi: durianfunRouterAbi, functionName: 'feeBps', chainId },
+            {
+                address: router?.address,
+                abi: durianfunRouterAbi,
+                functionName: 'referrer',
+                chainId,
+            },
+        ],
+        allowFailure: false,
+        query: { enabled: !!router },
+    })
+    const [routerFeeBps, routerReferrer] = routerConfig ?? [0, zeroAddress]
+    // Quoting or trading before the fee is known would promise the user the wrong amount.
+    const isRouteReady = !router || !!routerConfig
+
     const { data: allowance = 0n, refetch: refetchAllowance } = useReadContract({
         address: tokenAddr ?? undefined,
         abi: durianfunErc20Abi,
         functionName: 'allowance',
-        args: [address ?? zeroAddress, marketAddr ?? zeroAddress],
+        args: [address ?? zeroAddress, spender ?? zeroAddress],
         chainId,
-        query: { enabled: !isBuy && !!tokenAddr && !!address && !!marketAddr },
+        query: { enabled: !isBuy && !!tokenAddr && !!address && !!spender },
     })
 
     const {
@@ -100,12 +130,13 @@ export function useDurianfunSwapExecution({
         (approveReceipt?.status === 'reverted' ? new Error('Approval reverted') : null)
 
     const approve = () => {
-        if (!tokenAddr || !marketAddr) return
+        if (!tokenAddr || !spender) return
         writeApprove({
             address: tokenAddr,
             abi: durianfunErc20Abi,
             functionName: 'approve',
-            args: [marketAddr, maxUint256],
+            // The router is new and unaudited, so it only ever gets what this sell needs.
+            args: [spender, router ? amount : maxUint256],
             chainId,
         })
     }
@@ -114,9 +145,9 @@ export function useDurianfunSwapExecution({
         address: marketAddr ?? undefined,
         abi: durianfunMarketAbi,
         functionName: 'quoteBuy',
-        args: [amount],
+        args: [afterRouterFee(amount, routerFeeBps)],
         chainId,
-        query: { enabled: isBuy && !!marketAddr && amount > 0n && enabled },
+        query: { enabled: isBuy && !!marketAddr && amount > 0n && enabled && isRouteReady },
     })
 
     const { data: sellQuote } = useReadContract({
@@ -125,10 +156,12 @@ export function useDurianfunSwapExecution({
         functionName: 'quoteSell',
         args: [amount],
         chainId,
-        query: { enabled: !isBuy && !!marketAddr && amount > 0n && enabled },
+        query: { enabled: !isBuy && !!marketAddr && amount > 0n && enabled && isRouteReady },
     })
 
-    const expectedOut = isBuy ? (buyQuote?.[0] ?? 0n) : (sellQuote?.[0] ?? 0n)
+    const expectedOut = isBuy
+        ? (buyQuote?.[0] ?? 0n)
+        : afterRouterFee(sellQuote?.[0] ?? 0n, routerFeeBps)
     const sellExecutable = sellQuote ? sellQuote[2] : true
     const sellBlockedReason = !isBuy && sellQuote && !sellQuote[2] ? sellQuote[3] : null
 
@@ -143,7 +176,44 @@ export function useDurianfunSwapExecution({
 
     const needsApproval = !isBuy && !!tokenAddr && amount > 0n && allowance < amount
 
-    const { data: simulationData, isLoading: isPreparing } = useSimulateContract({
+    const canSimulate =
+        !!marketAddr &&
+        !!address &&
+        amount > 0n &&
+        // A zero minimum is refused by the router, and unprotected on the market.
+        minOut > 0n &&
+        (isBuy ? true : !needsApproval && sellExecutable) &&
+        enabled &&
+        isRouteReady
+
+    const routerTrade =
+        router && marketAddr && tokenAddr && address
+            ? buildRouterTrade({
+                  side,
+                  router,
+                  market: marketAddr,
+                  token: tokenAddr,
+                  amount,
+                  minOut,
+                  user: address,
+                  referrer: routerReferrer,
+                  deadline,
+              })
+            : null
+    const dataSuffix = DURIANFUN_TRACKING ? trackingSuffix(userReferrer) : undefined
+
+    const routerSimulation = useSimulateContract({
+        address: router?.address,
+        abi: durianfunRouterAbi,
+        functionName: 'execute',
+        args: routerTrade ? [routerTrade.params] : undefined,
+        value: routerTrade?.value,
+        dataSuffix,
+        chainId,
+        query: { enabled: canSimulate && !!routerTrade },
+    })
+
+    const directSimulation = useSimulateContract({
         address: marketAddr ?? undefined,
         abi: durianfunMarketAbi,
         functionName: isBuy ? 'swapExactKubForTokens' : 'swapExactTokensForKub',
@@ -151,17 +221,11 @@ export function useDurianfunSwapExecution({
             ? [minOut, address ?? zeroAddress, referrer, deadline]
             : [amount, minOut, address ?? zeroAddress, referrer, deadline],
         value: isBuy ? amount : undefined,
-        dataSuffix: DURIANFUN_TRACKING ? trackingSuffix(userReferrer) : undefined,
+        dataSuffix,
         chainId,
-        query: {
-            enabled:
-                !!marketAddr &&
-                !!address &&
-                amount > 0n &&
-                (isBuy ? true : !needsApproval && sellExecutable) &&
-                enabled,
-        },
+        query: { enabled: canSimulate && !router },
     })
+    const { isLoading: isPreparing } = router ? routerSimulation : directSimulation
 
     const {
         data: hash,
@@ -183,16 +247,23 @@ export function useDurianfunSwapExecution({
 
     const isConfirming = !!hash && !receipt
     const isSuccess = !!receipt && receipt.status === 'success'
+    // The router's approval is spent by the sell, so the next one has to ask again.
+    useEffect(() => {
+        if (isSuccess && !isBuy) refetchAllowance()
+    }, [isSuccess, hash, isBuy, refetchAllowance])
     const isError = isWriteError || (!!receipt && receipt.status === 'reverted')
     const error =
         writeError ||
         (isError && receipt?.status === 'reverted' ? new Error('Transaction reverted') : null)
 
-    const canExecute = !!simulationData?.request
+    const canExecute = !!(router ? routerSimulation : directSimulation).data?.request
 
     const execute = () => {
-        if (!simulationData?.request) return
-        writeContract(simulationData.request)
+        if (router) {
+            if (routerSimulation.data?.request) writeContract(routerSimulation.data.request)
+            return
+        }
+        if (directSimulation.data?.request) writeContract(directSimulation.data.request)
     }
 
     return {
@@ -208,6 +279,8 @@ export function useDurianfunSwapExecution({
         isError,
         error: error as Error | null,
         hash,
+        routerFeeBps,
+        spender,
         needsApproval,
         approve,
         isApproving,
